@@ -1,32 +1,39 @@
-import { useState, useEffect, useCallback, useRef } from 'react'
+import { useState, useEffect } from 'react'
+import Lenis from 'lenis'
+
+export let lenis: Lenis | null = null
 
 export function useScrollProgress() {
   const [progress, setProgress] = useState(0)
-  const [activeSection, setActiveSection] = useState(0)
-  const rafRef = useRef<number>(0)
-
-  const handleScroll = useCallback(() => {
-    cancelAnimationFrame(rafRef.current)
-    rafRef.current = requestAnimationFrame(() => {
-      const scrollTop = window.scrollY
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight
-      const p = Math.min(Math.max(scrollTop / docHeight, 0), 1)
-      setProgress(p)
-
-      // 6 sections: hero, about, arsenal, projects, poetry, contact
-      const sectionIndex = Math.min(Math.floor(p * 6), 5)
-      setActiveSection(sectionIndex)
-    })
-  }, [])
 
   useEffect(() => {
-    window.addEventListener('scroll', handleScroll, { passive: true })
-    handleScroll()
-    return () => {
-      window.removeEventListener('scroll', handleScroll)
-      cancelAnimationFrame(rafRef.current)
-    }
-  }, [handleScroll])
+    lenis = new Lenis({
+      duration: 1.5,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      orientation: 'vertical',
+      gestureOrientation: 'vertical',
+      smoothWheel: true,
+      wheelMultiplier: 1,
+      touchMultiplier: 2,
+    })
 
-  return { progress, activeSection }
+    lenis.on('scroll', (e: any) => {
+      // e.progress is beautifully exactly 0.0 to 1.0 representing top to bottom of window scroll!
+      setProgress(e.progress)
+    })
+
+    const raf = (time: number) => {
+      lenis?.raf(time)
+      requestAnimationFrame(raf)
+    }
+
+    requestAnimationFrame(raf)
+
+    return () => {
+      lenis?.destroy()
+      lenis = null
+    }
+  }, [])
+
+  return progress
 }

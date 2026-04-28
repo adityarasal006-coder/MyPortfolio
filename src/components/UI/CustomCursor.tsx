@@ -1,68 +1,47 @@
-import { useEffect, useRef } from 'react'
+import { useState, useEffect } from 'react'
 
 export default function CustomCursor() {
-  const dotRef = useRef<HTMLDivElement>(null)
-  const ringRef = useRef<HTMLDivElement>(null)
-  const mousePos = useRef({ x: 0, y: 0 })
-  const ringPos = useRef({ x: 0, y: 0 })
+  const [position, setPosition] = useState({ x: 0, y: 0 })
+  const [linkHovered, setLinkHovered] = useState(false)
 
   useEffect(() => {
-    // Skip on touch devices
-    if (window.matchMedia('(hover: none)').matches) return
-
-    const dot = dotRef.current
-    const ring = ringRef.current
-    if (!dot || !ring) return
-
     const handleMouseMove = (e: MouseEvent) => {
-      mousePos.current.x = e.clientX
-      mousePos.current.y = e.clientY
-      dot.style.left = e.clientX + 'px'
-      dot.style.top = e.clientY + 'px'
+      setPosition({ x: e.clientX, y: e.clientY })
     }
 
-    const animate = () => {
-      ringPos.current.x += (mousePos.current.x - ringPos.current.x) * 0.1
-      ringPos.current.y += (mousePos.current.y - ringPos.current.y) * 0.1
-      ring.style.left = ringPos.current.x + 'px'
-      ring.style.top = ringPos.current.y + 'px'
-      requestAnimationFrame(animate)
+    const handleMouseOver = (e: MouseEvent) => {
+      const target = e.target as HTMLElement
+      if (target.tagName.toLowerCase() === 'button' || target.tagName.toLowerCase() === 'a') {
+        setLinkHovered(true)
+      } else {
+        setLinkHovered(false)
+      }
     }
 
-    document.addEventListener('mousemove', handleMouseMove)
-    const raf = requestAnimationFrame(animate)
-
-    // Add hover class to interactive elements
-    const addHoverListeners = () => {
-      const interactives = document.querySelectorAll('a, button, [data-cursor], .project-entry, .skill-cluster, .hobby-tag, .tech-pill, .marquee-item')
-      interactives.forEach(el => {
-        el.addEventListener('mouseenter', () => {
-          dot.classList.add('hovering')
-          ring.classList.add('hovering')
-        })
-        el.addEventListener('mouseleave', () => {
-          dot.classList.remove('hovering')
-          ring.classList.remove('hovering')
-        })
-      })
-    }
-
-    // Run initially and re-run on DOM changes
-    addHoverListeners()
-    const observer = new MutationObserver(addHoverListeners)
-    observer.observe(document.body, { childList: true, subtree: true })
-
+    window.addEventListener('mousemove', handleMouseMove)
+    window.addEventListener('mouseover', handleMouseOver)
     return () => {
-      document.removeEventListener('mousemove', handleMouseMove)
-      cancelAnimationFrame(raf)
-      observer.disconnect()
+      window.removeEventListener('mousemove', handleMouseMove)
+      window.removeEventListener('mouseover', handleMouseOver)
     }
   }, [])
 
   return (
-    <>
-      <div ref={dotRef} className="cursor-dot" />
-      <div ref={ringRef} className="cursor-ring" />
-    </>
+    <div className="custom-cursor">
+      <div 
+        className="cursor-dot" 
+        style={{ left: \`\${position.x}px\`, top: \`\${position.y}px\` }} 
+      />
+      <div 
+        className="cursor-ring" 
+        style={{ 
+          left: \`\${position.x}px\`, 
+          top: \`\${position.y}px\`,
+          width: linkHovered ? '64px' : '32px',
+          height: linkHovered ? '64px' : '32px',
+          borderColor: linkHovered ? 'var(--neon-green)' : 'var(--neon-red)'
+        }} 
+      />
+    </div>
   )
 }

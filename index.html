@@ -3,16 +3,57 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/vite.svg" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="description" content="Aditya Vinod Rasal — Creative Developer & Computer Science Student. Immersive 3D portfolio experience." />
-    <meta name="theme-color" content="#080810" />
-    <title>Aditya Rasal — Portfolio</title>
+    <meta http-equiv="X-UA-Compatible" content="IE=edge,chrome=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, minimal-ui, viewport-fit=cover">
+    
+    <title>Active Theory · Creative Digital Experiences (Rebuilt)</title>
+    
+    <meta name="description" content="A structural masterpiece acting as a 1:1 rebuild of the Active Theory architecture, equipped with Mythic Engine WebGL physics." />
+    <meta name="theme-color" content="#000000" />
+    <meta name="author" content="Aditya Vinod Rasal" />
+    <meta name="apple-mobile-web-app-title" content="Active Theory Clone">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black">
+    
+    <!-- Preload fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+    
+    <style type="text/css">
+      /* Emulating the Active Theory raw body resets perfectly */
+      body, html { margin: 0; padding: 0; width: 100%; height: 100%; -ms-content-zooming: none; background: #000; }
+      ::-webkit-scrollbar { width: 8px; }
+      ::-webkit-scrollbar-track { background: transparent; }
+      ::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.9); border-radius: 10px; }
+      .ios, .ios body { overflow: visible; }
+      .ios, .mob { position: relative; height: 100vh; }
+    </style>
   </head>
   <body>
+    <!-- Retaining the required SVG filters for the Demon Distortion engine -->
+    <svg style="position: absolute; width: 0; height: 0; overflow: hidden;" width="0" height="0">
+      <defs>
+        <filter id="liquid-distortion" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.01 0.05" numOctaves="3" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="5" xChannelSelector="R" yChannelSelector="G" result="displacement" />
+          <feGaussianBlur in="displacement" stdDeviation="0.2" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+          </feMerge>
+        </filter>
+        <filter id="demon-distortion" x="-20%" y="-20%" width="140%" height="140%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.03 0.1" numOctaves="4" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="15" xChannelSelector="R" yChannelSelector="G" />
+          <feColorMatrix type="matrix" values="
+            1 0 0 0 0.5
+            0 0 0 0 0
+            0 0 0 0 0
+            0 0 0 1 0" />
+        </filter>
+      </defs>
+    </svg>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
+    <noscript><p style="background: black; color: white; font-size: 20px; display: inline; font-family: Helvetica, Arial, sans-serif; padding: 10px;">Please enable javascript</p></noscript>
   </body>
 </html>

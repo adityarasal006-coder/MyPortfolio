@@ -3,7 +3,7 @@ interface SectionIndicatorProps {
   onNavigate: (section: number) => void
 }
 
-const labels = ['Home', 'About', 'Arsenal', 'Work', 'Poetry', 'Contact']
+const labels = ['Home', 'About', 'Arsenal', 'Work', 'Certs', 'Achieve', 'Poetry', 'Contact']
 
 export default function SectionIndicator({ activeSection, onNavigate }: SectionIndicatorProps) {
   return (
